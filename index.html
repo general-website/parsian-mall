@@ -1,0 +1,137 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#14171c">
+  <title>پارسیان مال</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Arabic:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect fill='%2314171c' width='64' height='64' rx='12'/%3E%3Ctext x='32' y='42' text-anchor='middle' font-size='32' fill='%23e0c48a' font-family='sans-serif'%3Eپ%3C/text%3E%3C/svg%3E">
+  <script type="module" crossorigin src="/assets/index-DsYek6o2.js"></script>
+  <link rel="stylesheet" crossorigin href="/assets/index-43COLA7Q.css">
+</head>
+<body>
+  <div id="app">
+    <canvas id="view" aria-label="نمای سه‌بعدی پارسیان مال"></canvas>
+    <div id="fade" aria-hidden="true"></div>
+
+    <div id="loading">
+      <div class="load-card">
+        <p class="eyebrow">پارسیان مال</p>
+        <h1>ورود به مال</h1>
+        <p id="load-status">در حال آماده‌سازی فضا</p>
+        <div class="track"><span id="load-bar"></span></div>
+      </div>
+    </div>
+
+    <header id="topbar">
+      <div class="brand">
+        <span class="mark" aria-hidden="true">پ</span>
+        <span>
+          <strong>پارسیان مال</strong>
+          <small>مرکز خرید</small>
+        </span>
+      </div>
+      <button id="floor-label" type="button" class="floor-chip">طبقه همکف</button>
+      <div class="search-wrap">
+        <label class="sr" for="search">جستجو</label>
+        <input id="search" type="search" placeholder="جستجوی کالا یا فروشگاه" autocomplete="off">
+        <div id="search-results" class="search-results" hidden></div>
+      </div>
+      <div class="mode-switch" role="group" aria-label="حالت نمایش">
+        <button id="mode-3d" type="button" aria-pressed="true"><span class="long">حالت سه‌بعدی</span><span class="short">سه‌بعدی</span></button>
+        <button id="mode-2d" type="button" aria-pressed="false"><span class="long">فروشگاه معمولی</span><span class="short">فروشگاه</span></button>
+      </div>
+      <div class="music" aria-label="موسیقی">
+        <button id="music-toggle" type="button" aria-pressed="false">پخش موسیقی</button>
+        <input id="music-volume" type="range" min="0" max="100" value="35" dir="ltr" aria-label="بلندی صدا">
+        <button id="music-mute" type="button">بی‌صدا</button>
+      </div>
+      <button id="cart-button" type="button" class="cart-btn">
+        سبد
+        <span id="cart-count" hidden>۰</span>
+      </button>
+    </header>
+
+    <nav id="sidenav" aria-label="ناوبری مال">
+      <button id="nav-floors" type="button">طبقات</button>
+      <button id="nav-stores" type="button">فروشگاه‌ها</button>
+      <button id="nav-elevator" type="button">آسانسور</button>
+      <button id="nav-info" type="button">راهنما</button>
+    </nav>
+
+    <footer id="bottombar">
+      <div id="hint-card">
+        <p>با صفحه‌کلید راه بروید، ماوس را بکشید تا نگاه کنید، روی زمین کلیک کنید تا به آنجا بروید و روی ورودی فروشگاه کلیک کنید تا وارد شوید.</p>
+        <button id="dismiss-hint" type="button">متوجه شدم</button>
+      </div>
+      <div class="status-line">
+        <strong id="location">طبقه همکف</strong>
+        <span id="hint">برای شروع حرکت کنید</span>
+        <button id="exit-store" type="button" hidden>خروج از فروشگاه</button>
+        <button id="look-lock" type="button">قفل نگاه</button>
+      </div>
+    </footer>
+
+    <div id="touch" hidden>
+      <div id="joystick" aria-hidden="true"><div class="knob"></div></div>
+      <button id="touch-interact" type="button">انتخاب</button>
+    </div>
+
+    <main id="shop">
+      <div id="fallback" class="fallback" hidden>نمایش سه‌بعدی در این مرورگر در دسترس نیست. خرید از فروشگاه معمولی ادامه دارد.</div>
+      <div id="shop-root"></div>
+    </main>
+
+    <aside id="cart" class="panel drawer" hidden aria-label="سبد خرید">
+      <header class="panel-head">
+        <h2>سبد خرید</h2>
+        <button type="button" data-close aria-label="بستن">بستن</button>
+      </header>
+      <div id="cart-body"></div>
+      <footer id="cart-foot" hidden>
+        <p><span>جمع جزء</span><strong id="cart-sub"></strong></p>
+        <p><span>مبلغ قابل پرداخت</span><strong id="cart-total"></strong></p>
+      </footer>
+    </aside>
+
+    <section id="product" class="panel modal" hidden role="dialog" aria-modal="true" aria-labelledby="product-title">
+      <header class="panel-head">
+        <h2 id="product-title">کالا</h2>
+        <button type="button" data-close aria-label="بستن">بستن</button>
+      </header>
+      <div id="product-body" class="product-layout"></div>
+    </section>
+
+    <section id="elevator-panel" class="panel modal" hidden role="dialog" aria-modal="true" aria-label="آسانسور">
+      <header class="panel-head">
+        <h2>آسانسور</h2>
+        <button type="button" data-close aria-label="بستن">بستن</button>
+      </header>
+      <p id="elev-status" class="muted"></p>
+      <div id="elev-list" class="dir-list"></div>
+    </section>
+
+    <section id="directory" class="panel modal" hidden role="dialog" aria-modal="true" aria-label="راهنمای طبقات">
+      <header class="panel-head">
+        <h2>راهنمای طبقات</h2>
+        <button type="button" data-close aria-label="بستن">بستن</button>
+      </header>
+      <p class="muted">انتقال سریع به سرسرای طبقه یا ورودی فروشگاه.</p>
+      <div id="directory-body" class="dir-list"></div>
+    </section>
+
+    <section id="info" class="panel modal" hidden role="dialog" aria-modal="true" aria-label="درباره مال">
+      <header class="panel-head">
+        <h2>راهنمای مال</h2>
+        <button type="button" data-close aria-label="بستن">بستن</button>
+      </header>
+      <div id="info-body"></div>
+    </section>
+
+    <div id="toast" class="toast" hidden role="status"></div>
+  </div>
+</body>
+</html>
